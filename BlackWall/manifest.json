@@ -1,0 +1,9 @@
+{
+    "name": "BlackWall",
+    "version_number": "1.0.0",
+    "website_url": "",
+    "description": "Netrunner BlackWall ability: touch your temple + trigger to arm, point at an NPC and double-tap the trigger to erase it with red lightning.",
+    "dependencies": [
+        "gnonme-BoneLib-3.1.1"
+    ]
+}

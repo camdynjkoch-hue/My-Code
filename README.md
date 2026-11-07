@@ -1,5 +1,7 @@
 # Quicksilver Sandevistan (BONELAB)
 
+> This repository also contains **BlackWall**, a separate BONELAB mod (a netrunner BlackWall attack: arm at your temple, point, double-tap the trigger). See [`BlackWall/README.md`](BlackWall/README.md). The prebuilt DLL is `BlackWall/dist/BlackWall.dll`.
+
 A Cyberpunk: Edgerunners–style **Sandevistan** for BONELAB, built on top of Lakatrazz's **Quicksilver** mod (v1.7.0). The two are merged into one DLL: Quicksilver keeps you moving at full speed while time slows down, and the Sandevistan adds the time-stop, the look, and the afterimages.
 
 ## Features

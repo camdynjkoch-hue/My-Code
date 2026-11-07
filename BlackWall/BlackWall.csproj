@@ -1,0 +1,75 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>BlackWall</AssemblyName>
+    <RootNamespace>BlackWall</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+
+    <!-- Point this at your BONELAB install, or pass -p:BonelabPath="D:\Games\BONELAB" on the command line. -->
+    <BonelabPath Condition="'$(BonelabPath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\BONELAB</BonelabPath>
+
+    <!--
+      UseGameAssemblies=true  : compile against your real install (MelonLoader\net6, MelonLoader\Il2CppAssemblies, Mods\BoneLib.dll).
+      UseGameAssemblies=false : compile against the signature-only stubs in .\stubs (no game needed; this is how dist\BlackWall.dll is built).
+      Default: real assemblies when they exist at BonelabPath, stubs otherwise.
+    -->
+    <UseGameAssemblies Condition="'$(UseGameAssemblies)' == '' and Exists('$(BonelabPath)\MelonLoader\Il2CppAssemblies\UnityEngine.CoreModule.dll')">true</UseGameAssemblies>
+    <UseGameAssemblies Condition="'$(UseGameAssemblies)' == ''">false</UseGameAssemblies>
+
+    <!-- Set to true (or pass -p:CopyToGame=true) to copy the built DLL straight into BONELAB\Mods. -->
+    <CopyToGame Condition="'$(CopyToGame)' == ''">false</CopyToGame>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="stubs/**;obj/**;bin/**;dist/**" />
+    <None Remove="stubs/**;obj/**;bin/**;dist/**" />
+  </ItemGroup>
+
+  <!-- Real BONELAB install -->
+  <ItemGroup Condition="'$(UseGameAssemblies)' == 'true'">
+    <Reference Include="$(BonelabPath)\MelonLoader\net6\MelonLoader.dll" Private="false" />
+    <Reference Include="$(BonelabPath)\MelonLoader\net6\Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(BonelabPath)\MelonLoader\net6\Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(BonelabPath)\MelonLoader\Il2CppAssemblies\Il2Cppmscorlib.dll" Private="false" />
+    <Reference Include="$(BonelabPath)\MelonLoader\Il2CppAssemblies\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(BonelabPath)\MelonLoader\Il2CppAssemblies\UnityEngine.PhysicsModule.dll" Private="false" />
+    <Reference Include="$(BonelabPath)\MelonLoader\Il2CppAssemblies\UnityEngine.AudioModule.dll" Private="false" />
+    <Reference Include="$(BonelabPath)\MelonLoader\Il2CppAssemblies\Unity.RenderPipelines.Core.Runtime.dll" Private="false" />
+    <Reference Include="$(BonelabPath)\MelonLoader\Il2CppAssemblies\Unity.RenderPipelines.Universal.Runtime.dll" Private="false" />
+    <Reference Include="$(BonelabPath)\Mods\BoneLib.dll" Private="false" />
+  </ItemGroup>
+
+  <!-- No game install: NuGet MelonLoader/Il2CppInterop + signature-only stubs -->
+  <ItemGroup Condition="'$(UseGameAssemblies)' != 'true'">
+    <PackageReference Include="LavaGang.MelonLoader" Version="0.6.1" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="Il2CppInterop.Runtime" Version="1.4.5" PrivateAssets="all" ExcludeAssets="runtime" />
+    <ProjectReference Include="stubs\Il2Cppmscorlib\Il2Cppmscorlib.csproj" Private="false" />
+    <ProjectReference Include="stubs\UnityEngine.CoreModule\UnityEngine.CoreModule.csproj" Private="false" />
+    <ProjectReference Include="stubs\UnityEngine.PhysicsModule\UnityEngine.PhysicsModule.csproj" Private="false" />
+    <ProjectReference Include="stubs\UnityEngine.AudioModule\UnityEngine.AudioModule.csproj" Private="false" />
+    <ProjectReference Include="stubs\Unity.RenderPipelines.Core.Runtime\Unity.RenderPipelines.Core.Runtime.csproj" Private="false" />
+    <ProjectReference Include="stubs\Unity.RenderPipelines.Universal.Runtime\Unity.RenderPipelines.Universal.Runtime.csproj" Private="false" />
+    <ProjectReference Include="stubs\BoneLib\BoneLib.csproj" Private="false" />
+  </ItemGroup>
+
+  <Target Name="ReportReferenceMode" BeforeTargets="CoreCompile">
+    <Message Importance="high" Text="BlackWall: compiling against $([MSBuild]::ValueOrDefault('$(UseGameAssemblies)', 'false').Replace('true', 'the BONELAB install at $(BonelabPath)').Replace('false', 'the reference stubs (no BONELAB install found)'))" />
+  </Target>
+
+  <Target Name="CopyToDist" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(MSBuildProjectDirectory)\dist" />
+  </Target>
+
+  <Target Name="CopyToBonelabMods" AfterTargets="Build" Condition="'$(CopyToGame)' == 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BonelabPath)\Mods" />
+  </Target>
+
+</Project>

@@ -1,0 +1,6 @@
+<Project>
+  <!-- Every stub can see the real Il2CppInterop runtime (Il2CppObjectBase, Il2CppStructArray, ...). -->
+  <ItemGroup>
+    <PackageReference Include="Il2CppInterop.Runtime" Version="1.4.5" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+</Project>
