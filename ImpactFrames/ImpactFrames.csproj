@@ -1,0 +1,90 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Impact Frames - BONELAB code mod (MelonLoader 0.7 + BoneLib).
+
+    Two ways to build:
+
+      1) Against your BONELAB install (recommended if you have the game):
+           dotnet build -c Release -p:BonelabPath="C:\Program Files (x86)\Steam\steamapps\common\BONELAB"
+         Uses BONELAB\MelonLoader\net6, BONELAB\MelonLoader\Il2CppAssemblies and BONELAB\Mods\BoneLib.dll.
+         The game must have been launched once with MelonLoader so Il2CppAssemblies exists.
+
+      2) Without the game (CI / any machine):
+           tools/fetch-deps.sh   (or tools\fetch-deps.ps1)
+           dotnet build -c Release
+         Uses MelonLoader 0.7.0 + BoneLib from their GitHub releases (lib/deps) and the compile-only
+         reference stubs in ReferenceStubs/ in place of the game-generated Il2Cpp assemblies.
+
+    Output: bin/Release/ImpactFrames.dll
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>ImpactFrames</AssemblyName>
+    <RootNamespace>ImpactFrames</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+
+    <BonelabPath Condition="'$(BonelabPath)' == ''"></BonelabPath>
+    <UseGameReferences Condition="'$(BonelabPath)' != '' And Exists('$(BonelabPath)\MelonLoader\Il2CppAssemblies')">true</UseGameReferences>
+    <UseGameReferences Condition="'$(UseGameReferences)' == ''">false</UseGameReferences>
+
+    <!-- Set to true (or pass -p:CopyToGame=true) to copy the built DLL into BONELAB\Mods. Requires BonelabPath. -->
+    <CopyToGame Condition="'$(CopyToGame)' == ''">false</CopyToGame>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+  </ItemGroup>
+
+  <!-- 1) Real game references -->
+  <ItemGroup Condition="'$(UseGameReferences)' == 'true'">
+    <Reference Include="MelonLoader"><HintPath>$(BonelabPath)\MelonLoader\net6\MelonLoader.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(BonelabPath)\MelonLoader\net6\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Runtime"><HintPath>$(BonelabPath)\MelonLoader\net6\Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Common"><HintPath>$(BonelabPath)\MelonLoader\net6\Il2CppInterop.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2Cppmscorlib"><HintPath>$(BonelabPath)\MelonLoader\Il2CppAssemblies\Il2Cppmscorlib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(BonelabPath)\MelonLoader\Il2CppAssemblies\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AudioModule"><HintPath>$(BonelabPath)\MelonLoader\Il2CppAssemblies\UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(BonelabPath)\MelonLoader\Il2CppAssemblies\UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSLZ.Marrow"><HintPath>$(BonelabPath)\MelonLoader\Il2CppAssemblies\Il2CppSLZ.Marrow.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.RenderPipelines.Core.Runtime"><HintPath>$(BonelabPath)\MelonLoader\Il2CppAssemblies\Unity.RenderPipelines.Core.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.RenderPipelines.Universal.Runtime"><HintPath>$(BonelabPath)\MelonLoader\Il2CppAssemblies\Unity.RenderPipelines.Universal.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BoneLib"><HintPath>$(BonelabPath)\Mods\BoneLib.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- 2) Standalone build: downloaded MelonLoader/BoneLib + reference stubs -->
+  <ItemGroup Condition="'$(UseGameReferences)' != 'true'">
+    <Reference Include="MelonLoader"><HintPath>lib\deps\MelonLoader\MelonLoader.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>lib\deps\MelonLoader\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Runtime"><HintPath>lib\deps\MelonLoader\Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Common"><HintPath>lib\deps\MelonLoader\Il2CppInterop.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BoneLib"><HintPath>lib\deps\BoneLib.dll</HintPath><Private>false</Private></Reference>
+
+    <ProjectReference Include="ReferenceStubs\Il2Cppmscorlib\Il2Cppmscorlib.csproj" Private="false" />
+    <ProjectReference Include="ReferenceStubs\UnityEngine.CoreModule\UnityEngine.CoreModule.csproj" Private="false" />
+    <ProjectReference Include="ReferenceStubs\UnityEngine.AudioModule\UnityEngine.AudioModule.csproj" Private="false" />
+    <ProjectReference Include="ReferenceStubs\UnityEngine.PhysicsModule\UnityEngine.PhysicsModule.csproj" Private="false" />
+    <ProjectReference Include="ReferenceStubs\Il2CppSLZ.Marrow\Il2CppSLZ.Marrow.csproj" Private="false" />
+    <ProjectReference Include="ReferenceStubs\Unity.RenderPipelines.Core.Runtime\Unity.RenderPipelines.Core.Runtime.csproj" Private="false" />
+    <ProjectReference Include="ReferenceStubs\Unity.RenderPipelines.Universal.Runtime\Unity.RenderPipelines.Universal.Runtime.csproj" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckStandaloneDeps" BeforeTargets="ResolveAssemblyReferences" Condition="'$(UseGameReferences)' != 'true' And !Exists('lib\deps\MelonLoader\MelonLoader.dll')">
+    <Error Text="Build dependencies missing. Either pass -p:BonelabPath=&quot;...\BONELAB&quot; or run tools/fetch-deps.sh (tools\fetch-deps.ps1 on Windows) first." />
+  </Target>
+
+  <Target Name="CopyToBonelabMods" AfterTargets="Build" Condition="'$(CopyToGame)' == 'true' And '$(BonelabPath)' != ''">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BonelabPath)\Mods" />
+  </Target>
+
+</Project>

@@ -1,0 +1,32 @@
+<Project>
+  <!--
+    Compile-only reference stubs for BONELAB's MelonLoader-generated Il2Cpp interop assemblies.
+
+    BONELAB's interop assemblies (MelonLoader/Il2CppAssemblies/*.dll) are generated on the player's
+    machine from the game's binaries, so they cannot be downloaded or redistributed. These stubs
+    reproduce only the types and members the Impact Frames mod uses, with the same assembly names,
+    versions, namespaces, type names and member signatures as the generated assemblies, so the mod
+    compiles to IL that binds to the real assemblies at runtime.
+
+    The stubs are marked [ReferenceAssembly]; every body throws. They are never loaded in game.
+    If you have BONELAB installed, build the mod with -p:BonelabPath=... instead and these are not used.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+    <NoWarn>$(NoWarn);CS0660;CS0661;CS0626;CS0824;CS8618;CS0169;CS0649;CS1591</NoWarn>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>$(MSBuildThisFileDirectory)..\lib\stubs\</OutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <DepsDir>$(MSBuildThisFileDirectory)..\lib\deps\</DepsDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Il2CppInterop.Runtime"><HintPath>$(DepsDir)MelonLoader\Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Common"><HintPath>$(DepsDir)MelonLoader\Il2CppInterop.Common.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
